@@ -52,6 +52,8 @@ print "I am ABSOLUTELY sure this prints."!!!
 
 ```bash
 # Install from PyPI
+
+*Honey Badger Universe LLC*
 pip install gulfofmexico
 
 # — or install from source —
