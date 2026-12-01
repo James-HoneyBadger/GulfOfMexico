@@ -1,4 +1,4 @@
-<p align="center"><img src="hb-classic-banner.svg" alt="Gulf of Mexico — An esoteric programming language; Honey Badger Universe" width="960"></p>
+<p align="center"><img src="hb-classic-banner.svg" alt="Gulf of Mexico — An esoteric programming language; Honey Badger Universe LLC" width="960"></p>
 
 <p align="center">
   <h1 align="center">Gulf of Mexico</h1>
