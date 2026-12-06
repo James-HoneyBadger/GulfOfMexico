@@ -445,3 +445,5 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 - **Language Design** — [Lu Wilson (TodePond)](https://todepond.com)
 - **Implementation** — [James Temple](https://github.com/James-HoneyBadger)
+
+Part of the [Honey Badger Universe workshop](https://github.com/James-HoneyBadger/James-HoneyBadger#philosophy--open-source-commitment). Built for curiosity; shared for anyone interested.
