@@ -201,7 +201,7 @@ def db_list_slice(
     )
 
 
-def db_list_join(self: GulfOfMexicoList, separator: GulfOfMexicoValue = None) -> GulfOfMexicoString:
+def db_list_join(self: GulfOfMexicoList, separator: GulfOfMexicoValue | None = None) -> GulfOfMexicoString:
     sep = "" if separator is None else db_to_string(separator).value
     return GulfOfMexicoString(sep.join(db_to_string(item).value for item in self.values))
 
@@ -354,7 +354,7 @@ class BuiltinFunction(GulfOfMexicoValue):
     #: ``"abc".upper()``. The receiver is prepended to the arguments at call
     #: time, so the callee signature is ``(self, *args)``. Unlike
     #: ``modifies_caller`` this needs no write permission on the binding.
-    receiver: object | None = field(default=None, compare=False, repr=False)
+    receiver: GulfOfMexicoValue | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass
@@ -1009,7 +1009,7 @@ def db_sleep(t: GulfOfMexicoValue) -> None:
     sleep(max(0.0, t.value) / 1000.0)
 
 
-def db_read(prompt: GulfOfMexicoValue = None) -> GulfOfMexicoString:
+def db_read(prompt: GulfOfMexicoValue | None = None) -> GulfOfMexicoString:
     """Read a line from stdin with an optional prompt per spec."""
     if prompt is None or isinstance(prompt, GulfOfMexicoSpecialBlankValue):
         prompt_str = ""

@@ -124,7 +124,7 @@ class InterpreterContext:
     current_line: int = 0
     deleted_values: set[GulfOfMexicoValue] = field(default_factory=set)
     deleted_keywords: set[str] = field(default_factory=set)
-    class_instance_counts: dict[str, int] = field(default_factory=dict)
+    class_instance_counts: dict[int | str, int] = field(default_factory=dict)
     name_watchers: NameWatchers = field(default_factory=dict)
     is_lifetime_temporal: bool = False
     tariff_skipped_statement_ids: set[int] = field(default_factory=set)

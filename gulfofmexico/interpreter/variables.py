@@ -240,12 +240,12 @@ def assign_variable(
         base_entry, _ = get_name_and_namespace_from_namespaces(base_name, namespaces)
         if base_entry is None:
             raise_error_at_token(ctx.filename, ctx.code, "Attempted to set a name that is undefined.", name_token)
-        container_val = base_entry.value  # type: ignore[attr-defined]
+        container_val = base_entry.value
         for seg in tail[:-1]:
             if not isinstance(container_val, GulfOfMexicoNamespaceable) or seg not in container_val.namespace:
                 raise_error_at_token(ctx.filename, ctx.code, "Attempted to set a name that is undefined.", name_token)
             next_entry = container_val.namespace[seg]
-            container_val = next_entry.value  # type: ignore[attr-defined]
+            container_val = next_entry.value
         if not isinstance(container_val, GulfOfMexicoNamespaceable):
             raise_error_at_token(ctx.filename, ctx.code, "Attempted to set a name that is undefined.", name_token)
         dotted_target = (container_val, tail[-1])
@@ -283,7 +283,7 @@ def assign_variable(
             entry = container_val.namespace.get(key)
             if entry is None:
                 raise_error_at_token(ctx.filename, ctx.code, "Attempted to index into an undefined property.", name_token)
-            _assign_indexed(entry.value, indexes)  # type: ignore[attr-defined]
+            _assign_indexed(entry.value, indexes)
         else:
             if isinstance(var, Variable):
                 _assign_indexed(var.value, indexes)
@@ -300,7 +300,7 @@ def assign_variable(
                     raise_error_at_token(ctx.filename, ctx.code, "Attempted to set a variable that cannot be set.", name_token)
                 existing.add_lifetime(new_value, confidence, 100_000_000_000, existing.can_be_reset, existing.can_edit_value, is_temporal=False, temporal_duration=0.0)
             else:
-                existing.value = new_value  # type: ignore[attr-defined]
+                existing.value = new_value
         else:
             if not isinstance(var, Variable):
                 raise_error_at_token(ctx.filename, ctx.code, "Attempted to set name that is not a variable.", name_token)

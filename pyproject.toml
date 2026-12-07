@@ -86,6 +86,9 @@ exclude_also = [
 [tool.mypy]
 python_version = "3.11"
 files = ["gulfofmexico"]
+# The IDE is excluded for the same reason coverage omits it: Qt bindings are
+# not typed, so include it here only once a stub set exists.
+exclude = "^gulfofmexico/ide/"
 ignore_missing_imports = true
 warn_unused_ignores = true
 check_untyped_defs = true

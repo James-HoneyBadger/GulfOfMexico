@@ -26,7 +26,7 @@ Note: Used by export/import statements and const const const global storage.
 """
 
 import dataclasses
-from typing import Any, Callable, Type, Union, assert_never
+from typing import Any, Type, Union, assert_never
 
 from gulfofmexico.base import NonFormattedError, Token, TokenType
 from gulfofmexico.builtin import (
@@ -68,6 +68,7 @@ def deserialize_obj(val: dict) -> Any:
 
 
 def serialize_python_obj(obj: Any) -> dict[str, Union[str, dict, list]]:
+    val: Any
     match obj:
         case TokenType():
             val = obj.value
@@ -81,12 +82,12 @@ def serialize_python_obj(obj: Any) -> dict[str, Union[str, dict, list]]:
             val = obj
         case None | int() | float() | bool():
             val = str(obj)
-        case func if isinstance(func, Callable):
+        case func if callable(func):
             val = func.__name__
         case _:
             assert_never(obj)
     return {
-        "python_obj_type": (type(obj).__name__ if not isinstance(obj, Callable) else "function"),
+        "python_obj_type": (type(obj).__name__ if not callable(obj) else "function"),
         "value": val,
     }
 
@@ -140,9 +141,9 @@ def deserialize_python_obj(val: dict) -> Any:
             }
             if val["value"] in _SAFE_FUNCTIONS:
                 return _SAFE_FUNCTIONS[val["value"]]
-            if not (v := KEYWORDS.get(val["value"])) or not isinstance(v.value, BuiltinFunction):
+            if not (keyword_entry := KEYWORDS.get(val["value"])) or not isinstance(keyword_entry.value, BuiltinFunction):
                 raise NonFormattedError("Invalid builtin function detected in object deserialization.")
-            return v.value.function
+            return keyword_entry.value.function
         case invalid:
             assert_never(invalid)
 
@@ -174,7 +175,7 @@ def deserialize_gulfofmexico_obj(val: dict) -> DataclassSerializations:
         raise NonFormattedError("Invalid `gulfofmexico_obj_type` detected in deserialization.")
 
     # Safe type lookup instead of eval()
-    _SAFE_TYPES: dict[str, type] = {
+    _SAFE_TYPES: dict[str, Any] = {
         "Name": Name,
         "Variable": Variable,
         "Token": Token,
@@ -183,8 +184,8 @@ def deserialize_gulfofmexico_obj(val: dict) -> DataclassSerializations:
     for cls in GulfOfMexicoValue.__subclasses__():
         _SAFE_TYPES[cls.__name__] = cls
     # Add CodeStatement subclasses
-    for cls in CodeStatement.__subclasses__():
-        _SAFE_TYPES[cls.__name__] = cls
+    for stmt_cls in CodeStatement.__subclasses__():
+        _SAFE_TYPES[stmt_cls.__name__] = stmt_cls
 
     type_name = val["gulfofmexico_obj_type"]
     if type_name not in _SAFE_TYPES:

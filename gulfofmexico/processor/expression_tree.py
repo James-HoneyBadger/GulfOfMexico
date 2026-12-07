@@ -39,7 +39,7 @@ Special Features:
 from __future__ import annotations
 
 from abc import ABCMeta, abstractmethod
-from typing import Optional
+from typing import Any, Optional, cast
 
 from gulfofmexico.base import (
     STR_TO_OPERATOR,
@@ -332,7 +332,7 @@ def _collapse_parens(filename: str, tokens: list[Token], code: str) -> list[Toke
             segments = _split_top_level_commas(inner)
             arg_tokens = [seg for seg in segments if any(t.type != TokenType.WHITESPACE for t in seg)]
             args = [build_expression_tree(filename, seg, code) for seg in arg_tokens] if arg_tokens else []
-            node = MethodCallNode(receiver_node, name_token, args)
+            node: ExpressionTreeNode = MethodCallNode(receiver_node, name_token, args)
             source = receiver_tokens[0] if receiver_tokens else name_token
             out = [_group_token(node, source, "method(...)")]
             i = close + 1
@@ -367,7 +367,7 @@ def _collapse_parens(filename: str, tokens: list[Token], code: str) -> list[Toke
 # Lower value = binds more loosely = becomes the root of the expression.
 # Used only to break ties when two operators have the same surrounding
 # whitespace (Gulf of Mexico's primary precedence mechanism).
-_OPERATOR_BINDING_POWER = {
+_OPERATOR_BINDING_POWER: dict[Any, int] = {
     OperatorType.COM: 0,
     OperatorType.OR: 1,
     OperatorType.AND: 2,
@@ -599,7 +599,7 @@ def build_expression_tree(filename: str, tokens: list[Token], code: str) -> Expr
         try:
             name_or_value = tokens_without_whitespace[0]
             if name_or_value.type == TokenType.PAREN_GROUP and name_or_value.tree is not None:
-                return name_or_value.tree
+                return cast(ExpressionTreeNode, name_or_value.tree)
             if name_or_value.type not in [
                 TokenType.NAME,
                 TokenType.L_SQUARE,

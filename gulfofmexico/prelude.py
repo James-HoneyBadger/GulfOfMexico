@@ -20,7 +20,10 @@ a program may shadow any prelude name with its own declaration.
 from __future__ import annotations
 
 import os
-from typing import Any
+from typing import Any, TYPE_CHECKING
+
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    from gulfofmexico.interpreter.context import InterpreterContext
 
 #: Environment variable that turns the prelude off.
 DISABLE_ENV = "GOM_NO_PRELUDE"
@@ -232,9 +235,9 @@ def prelude_enabled() -> bool:
     return os.environ.get(DISABLE_ENV) != "1"
 
 
-def load_prelude(namespaces: list[dict], ctx: object) -> None:
+def load_prelude(namespaces: list[dict], ctx: "InterpreterContext | None") -> None:
     """Execute :data:`PRELUDE_SOURCE` into *namespaces* (idempotent per run)."""
-    if not prelude_enabled():
+    if not prelude_enabled() or ctx is None:
         return
     # Imported lazily: the processor/interpreter import this package.
     from gulfofmexico.interpreter.execution import (  # noqa: PLC0415
@@ -248,13 +251,13 @@ def load_prelude(namespaces: list[dict], ctx: object) -> None:
     filename = "<prelude>"
     saved = (getattr(ctx, "filename", ""), getattr(ctx, "code", ""))
     try:
-        ctx.filename = filename  # type: ignore[attr-defined]
-        ctx.code = PRELUDE_SOURCE  # type: ignore[attr-defined]
+        ctx.filename = filename
+        ctx.code = PRELUDE_SOURCE
         tokens = tokenize(filename, PRELUDE_SOURCE)
         statements = generate_syntax_tree(filename, tokens, PRELUDE_SOURCE)
         interpret_code_statements_main_wrapper(
             statements, namespaces, [], [{}], {}, [], ctx,
         )
     finally:
-        ctx.filename, ctx.code = saved  # type: ignore[misc]
+        ctx.filename, ctx.code = saved
         _PRELUDE_STATE["loaded"] = True

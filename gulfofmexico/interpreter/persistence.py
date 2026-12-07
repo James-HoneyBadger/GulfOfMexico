@@ -35,7 +35,7 @@ import stat
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator
+from typing import Iterator, Union
 
 from gulfofmexico.builtin import (
     GulfOfMexicoBoolean,
@@ -131,7 +131,7 @@ def _encode_key(key: object) -> dict:
     raise UnsupportedPersistedValue(f"map key {key!r} cannot be stored")
 
 
-def _decode_key(payload: object) -> object:
+def _decode_key(payload: object) -> Union[str, int, float]:
     """Decode a map key previously produced by :func:`_encode_key`."""
     if isinstance(payload, dict) and "v" in payload:
         if payload.get("t") == "string" and isinstance(payload["v"], str):
@@ -392,13 +392,13 @@ def load_global_gulfofmexico_variables(namespaces: list[Namespace]) -> None:
         try:
             payload = json.loads(_legacy_value_path(values_dir, identity, ".json").read_text(encoding="utf-8"))
             value = decode_value(payload)
-            confidence = int(confidence)
+            confidence_value = int(confidence)
         except (OSError, ValueError, UnsupportedPersistedValue):
             # Legacy pickled values are intentionally not loaded.
             continue
         namespaces[-1][name] = Variable(
             name,
-            [VariableLifetime(value, FOREVER, int(confidence), reset == "True", edit == "True")],
+            [VariableLifetime(value, FOREVER, confidence_value, reset == "True", edit == "True")],
             [],
         )
 

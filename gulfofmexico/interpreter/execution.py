@@ -12,7 +12,7 @@ import itertools
 import random
 import os
 import time as _time
-from typing import Optional
+from typing import Optional, Union
 
 from gulfofmexico.base import (
     raise_error_at_token,
@@ -75,7 +75,7 @@ def execute_conditional(
     importable_names: dict[str, dict[str, GulfOfMexicoValue]],
     exported_names: list[tuple[str, str, GulfOfMexicoValue]],
     ctx: InterpreterContext,
-) -> Optional[GulfOfMexicoValue]:
+) -> InterpreterResult:
     """Execute *statements_inside_scope* in a new scope if *condition* is truthy."""
     condition = db_to_boolean(condition)
     execute = condition.value is True if condition.value is not None else random.random() < 0.50
@@ -95,6 +95,10 @@ def execute_conditional(
 # ---------------------------------------------------------------------------
 # All-keyword set (for delete-keyword checking)
 # ---------------------------------------------------------------------------
+
+#: Result of interpreting statements: a value, a ``return``/``reverse``
+#: sentinel the caller must act on, or nothing.
+InterpreterResult = Union[GulfOfMexicoValue, ReturnSentinel, None]
 
 KEYWORDS_SET = set(KEYWORDS.keys())
 
@@ -117,7 +121,7 @@ def interpret_code_statements_main_wrapper(
     importable_names: dict[str, dict[str, GulfOfMexicoValue]],
     exported_names: list[tuple[str, str, GulfOfMexicoValue]],
     ctx: Optional[InterpreterContext] = None,
-) -> Optional[GulfOfMexicoValue]:
+) -> InterpreterResult:
     """Entry point for interpretation — resets mutable state then delegates."""
     if ctx is None:
         ctx = InterpreterContext()
@@ -187,9 +191,9 @@ def interpret_code_statements(
     importable_names: dict[str, dict[str, GulfOfMexicoValue]],
     exported_names: list[tuple[str, str, GulfOfMexicoValue]],
     ctx: InterpreterContext,
-) -> Optional[GulfOfMexicoValue]:
+) -> InterpreterResult:
     """Interpret a list of statement tuples sequentially."""
-    result = None
+    result: InterpreterResult = None
 
     # ---- Pre-scan for negative lifetimes (variable hoisting per spec) ----
     # Variables with <-N> should exist N lines before their declaration.
@@ -361,7 +365,7 @@ def interpret_code_statements(
                             del ns[name]
                 else:
                     from .namespaces import get_name_and_namespace_from_namespaces  # noqa: PLC0415
-                    var, ns = get_name_and_namespace_from_namespaces(name, namespaces)
+                    var, var_namespace = get_name_and_namespace_from_namespaces(name, namespaces)
                     if var:
                         if isinstance(var, Variable) and var.lifetimes:
                             deleted_val = var.lifetimes[0].value
@@ -386,8 +390,8 @@ def interpret_code_statements(
                                 count = ctx.class_instance_counts.get(class_key, 0)
                                 if count > 0:
                                     ctx.class_instance_counts[class_key] = count - 1
-                        if ns:
-                            del ns[name]
+                        if var_namespace:
+                            del var_namespace[name]
                     else:
                         try:
                             val = float(name)
