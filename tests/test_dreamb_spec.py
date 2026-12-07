@@ -323,6 +323,31 @@ class TestClasses:
         )
         assert_output(code, "10")
 
+    def test_repeated_nested_declarations_do_not_collide(self):
+        """Class identity must not be derived from ``id()``.
+
+        ``id()`` is reused once an earlier class object is collected, so
+        repeated declarations of the same nested class collided under the
+        one-instance-per-class rule -- but only on some interpreter versions
+        and allocator states, which made the two-call test above flaky.
+        """
+        calls = "\n".join(f"const var p{i} = maker.makePlayer()!" for i in range(300))
+        code = (
+            "class PlayerMaker {\n"
+            "   function makePlayer() => {\n"
+            "      class Player {\n"
+            "         const var health = 10!\n"
+            "      }\n"
+            "      const const player = new Player()!\n"
+            "      return player!\n"
+            "   }\n"
+            "}\n"
+            "const const maker = new PlayerMaker()!\n"
+            f"{calls}\n"
+            "print(p299.health)!"
+        )
+        assert_output(code, "10")
+
     def test_class_name_keyword(self):
         assert_output(
             "className Player2 {\n   const var health = 10!\n}\n"

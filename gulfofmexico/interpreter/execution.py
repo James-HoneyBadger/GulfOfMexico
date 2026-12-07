@@ -8,6 +8,7 @@ and ``interpret_code_statements`` (the recursive core loop), plus
 
 from __future__ import annotations
 
+import itertools
 import random
 import os
 import time as _time
@@ -96,6 +97,12 @@ def execute_conditional(
 # ---------------------------------------------------------------------------
 
 KEYWORDS_SET = set(KEYWORDS.keys())
+
+#: Monotonic identity for each class declaration. ``id()`` cannot be used: the
+#: interpreter reuses it once an earlier class object is collected, so two
+#: unrelated declarations of the same name would collide and trip the
+#: one-instance-per-class rule non-deterministically.
+_CLASS_ID_COUNTER = itertools.count(1)
 
 
 # ---------------------------------------------------------------------------
@@ -324,7 +331,7 @@ def interpret_code_statements(
 
             case ClassDeclaration():
                 class_obj = GulfOfMexicoObject(statement.name.value, {})
-                class_obj.class_id = id(class_obj)
+                class_obj.class_id = next(_CLASS_ID_COUNTER)
                 class_namespace: Namespace = {statement.name.value: Name(statement.name.value, class_obj)}
                 interpret_code_statements(
                     statement.code,
