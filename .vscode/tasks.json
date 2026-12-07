@@ -1,0 +1,74 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "GOM: Full tests",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "options": {
+        "env": {
+          "GOM_HOME": "${workspaceFolder}/.gom-dev-home",
+          "GOM_ALLOW_LEGACY_PICKLE": "0"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "GOM: Upstream conformance",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_dreamb_spec.py"
+      ],
+      "options": {
+        "env": {
+          "GOM_HOME": "${workspaceFolder}/.gom-dev-home",
+          "GOM_ALLOW_LEGACY_PICKLE": "0"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "GOM: Lint",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "gulfofmexico/"
+      ],
+      "options": {
+        "env": {
+          "GOM_HOME": "${workspaceFolder}/.gom-dev-home",
+          "GOM_ALLOW_LEGACY_PICKLE": "0"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "GOM: Package",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "build"
+      ],
+      "options": {
+        "env": {
+          "GOM_HOME": "${workspaceFolder}/.gom-dev-home",
+          "GOM_ALLOW_LEGACY_PICKLE": "0"
+        }
+      },
+      "problemMatcher": []
+    }
+  ]
+}

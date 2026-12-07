@@ -55,3 +55,6 @@ Thumbs.db
 
 # Phase archive (historical documents)
 docs/archive/
+
+# Isolated local development runtime
+.gom-dev-home/
