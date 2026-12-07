@@ -407,7 +407,8 @@ def interpret_code_statements(
                         return result
 
             case ImportStatement():
-                _time.sleep(random.uniform(0.005, 0.05))  # short random tariff delay
+                if os.environ.get("GOM_DISABLE_TARIFF") != "1":
+                    _time.sleep(random.uniform(0.005, 0.05))  # approximate tariff delay
 
                 if statement.source_file is not None:
                     source_name = statement.source_file.value

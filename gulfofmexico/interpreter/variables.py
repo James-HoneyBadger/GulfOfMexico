@@ -182,13 +182,19 @@ def declare_new_variable(
 
     # Destructuring
     if statement.destructure_names and len(statement.destructure_names) > 1:
+        seen = {name}
         for destr_name_token in statement.destructure_names[1:]:
+            if destr_name_token.value in seen:
+                continue
+            seen.add(destr_name_token.value)
             destr_var = Variable(destr_name_token.value, [], [])
             destr_var.add_lifetime(
                 value, confidence, duration, can_be_reset, can_edit_value,
                 is_temporal=is_temporal, temporal_duration=temporal_duration,
             )
             namespaces[-1][destr_name_token.value] = destr_var
+            if is_temporal or duration < 100_000_000_000:
+                ctx.ticking_lifetimes[id(destr_var)] = destr_var
 
     return hoist_lines
 

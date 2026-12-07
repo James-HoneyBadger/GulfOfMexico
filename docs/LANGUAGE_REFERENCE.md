@@ -1203,7 +1203,7 @@ meta features. These are **not** part of the interpreter:
 - SI/AI auto-completion that e-mails unfinished code to the language author.
 - Vision Pro, edutainment, and installation-inception jokes.
 
-Everything else in the specification's language sections is implemented.
+See [upstream conformance](UPSTREAM_CONFORMANCE.md) for verified behavior, partial implementations and deliberate differences.
 
 ---
 
@@ -1218,7 +1218,7 @@ Everything else in the specification's language sections is implemented.
 | `GOM_NO_PRELUDE` | Set to `1` to skip the standard helpers in §18 |
 | `GOM_HOME` | Directory holding runtime state (default `~`) |
 | `GOM_RECURSION_LIMIT` | Maximum interpreter recursion depth (default `10000`) |
-| `GOM_ALLOW_LEGACY_PICKLE` | Set to `1` once to migrate a pre-1.2 pickle store to JSON |
+| `GOM_ALLOW_LEGACY_PICKLE` | Set to `1` only to migrate a trusted pre-1.2 pickle store to JSON (can execute code) |
 
 ---
 

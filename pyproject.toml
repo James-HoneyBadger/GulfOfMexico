@@ -1,7 +1,7 @@
 [tool.poetry]
 name = "gulfofmexico"
 version = "1.2.0"
-description = "Production-ready interpreter and IDE for the Gulf of Mexico esoteric programming language, featuring probabilistic variables, negative indexing, temporal lifetimes, and a modern graphical IDE. Based on Lu Wilson's (TodePond) conceptual design."
+description = "Interpreter and IDE for the Gulf of Mexico esoteric programming language, featuring probabilistic variables, negative indexing, temporal lifetimes, and a modern graphical IDE. Based on Lu Wilson's (TodePond) conceptual design."
 readme = "README.md"
 authors = ["James Temple <james@amiga-fan.net>"]
 license = "MIT"
@@ -41,9 +41,11 @@ gom-ide = "gulfofmexico.ide.app:run"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.3"
-pytest-cov = "^6.0.0"
+pytest-cov = "^7.0.0"
 mypy = "^1.13.0"
-pylint = "^3.3.0"
+pylint = "^4.0.9"
+# Minimum patched transitive dependency used by pre-commit/virtualenv.
+filelock = ">=4.3.0,<5"
 ruff = "^0.7.4"
 pre-commit = "^4.0.0"
 

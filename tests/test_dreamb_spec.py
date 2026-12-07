@@ -392,3 +392,13 @@ class TestStructures:
         )
         assert result.returncode == 0
         assert result.stdout.strip() == "5"
+
+
+class TestNestedSignals:
+    def test_upstream_nested_aliases(self):
+        assert_output(
+            'const var [[[getScore, setScore], setScore], setScore] = use(0)!\n'
+            'setScore(9)!\nprint(getScore())!', '9')
+
+    def test_all_nested_aliases_share_signal(self):
+        assert_output('const var [[a,b],c] = use(0)!\nc(11)!\nprint(a())!\nprint(b())!', '11\n11')

@@ -1,5 +1,9 @@
 # Unreleased
 
+- Validate stored JSON types, reject legacy path traversal and symlinks, and use unique owner-only temporary files for atomic writes. Warn explicitly before trusted legacy pickle migration.
+- Support nested signal aliases from the upstream specification. Disabling the import tariff also disables its delay.
+- Update filelock, pylint and pytest-cov; document remaining conformance gaps.
+
 ### Compatibility
 
 - **Python 3.10 support is dropped.** The minimum supported version is now 3.11;
@@ -11,8 +15,7 @@
 
 ### Security
 
-- **Dependency advisory sweep.** `poetry.lock` no longer resolves any package to
-  a release with an open GitHub/OSV advisory:
+- **Dependency advisory sweep.** Earlier dependency updates included:
   `cryptography` 46.0.5 → 50.0.2 (CVE-2026-39892, CVE-2026-34073),
   `requests` 2.32.5 → 2.34.2 (CVE-2026-25645), `urllib3` 2.6.3 → 2.8.0,
   `certifi` 2024.12.14 → 2026.10.23, `idna` 3.11 → 3.20,

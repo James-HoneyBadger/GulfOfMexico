@@ -915,9 +915,15 @@ def create_unscoped_code_statement(
                     idx = without_whitespace.index(t)
                     destructure_names = []
                     j = idx + 1
-                    while j < len(without_whitespace) and without_whitespace[j].type != TokenType.R_SQUARE:
-                        if without_whitespace[j].type == TokenType.NAME:
-                            destructure_names.append(without_whitespace[j])
+                    depth = 1
+                    while j < len(without_whitespace) and depth:
+                        token = without_whitespace[j]
+                        if token.type == TokenType.L_SQUARE:
+                            depth += 1
+                        elif token.type == TokenType.R_SQUARE:
+                            depth -= 1
+                        elif token.type == TokenType.NAME:
+                            destructure_names.append(token)
                         j += 1
                     if destructure_names:
                         # Use first destructured name as the primary name

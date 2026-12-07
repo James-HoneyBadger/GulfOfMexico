@@ -32,6 +32,7 @@ from __future__ import annotations
 import json
 import os
 import stat
+import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
@@ -133,9 +134,9 @@ def _encode_key(key: object) -> dict:
 def _decode_key(payload: object) -> object:
     """Decode a map key previously produced by :func:`_encode_key`."""
     if isinstance(payload, dict) and "v" in payload:
-        if payload.get("t") == "string":
-            return str(payload["v"])
-        if payload.get("t") == "number":
+        if payload.get("t") == "string" and isinstance(payload["v"], str):
+            return payload["v"]
+        if payload.get("t") == "number" and type(payload["v"]) in (int, float):
             return payload["v"]
     raise UnsupportedPersistedValue(f"malformed stored map key {payload!r}")
 
@@ -192,12 +193,16 @@ def decode_value(payload: object) -> GulfOfMexicoValue:
         raise UnsupportedPersistedValue(f"malformed stored value {payload!r}")
     content = payload["v"]
     if kind == "number":
-        if not isinstance(content, (int, float)):
+        if type(content) not in (int, float):
             raise UnsupportedPersistedValue(f"malformed stored number {content!r}")
         return GulfOfMexicoNumber(content)
     if kind == "string":
-        return GulfOfMexicoString(str(content))
+        if not isinstance(content, str):
+            raise UnsupportedPersistedValue("malformed stored string")
+        return GulfOfMexicoString(content)
     if kind == "bool":
+        if content is not None and type(content) is not bool:
+            raise UnsupportedPersistedValue("malformed stored boolean")
         return GulfOfMexicoBoolean(content)
     if not isinstance(content, list):
         raise UnsupportedPersistedValue("malformed stored list")
@@ -210,6 +215,8 @@ def _decode_map(payload: dict) -> GulfOfMexicoMap:
         pairs = payload["pairs"]
         if not isinstance(pairs, list):
             raise UnsupportedPersistedValue("malformed stored map")
+        if any(not isinstance(pair, list) or len(pair) != 2 for pair in pairs):
+            raise UnsupportedPersistedValue("malformed stored map pair")
         return GulfOfMexicoMap({_decode_key(key): decode_value(item) for key, item in pairs})
     entries = payload.get("v")
     if not isinstance(entries, dict):
@@ -282,16 +289,28 @@ def _write_store(directory: Path, data: dict) -> None:
                 hint="upgrade the interpreter, or move the file aside",
             )
             return
-    tmp = directory / (STORE_FILENAME + ".tmp")
-    tmp.write_text(
-        json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    # mkstemp creates an owner-only file without following existing symlinks.
+    fd, name = tempfile.mkstemp(prefix=".store-", dir=directory)
+    tmp = Path(name)
     try:
-        os.chmod(tmp, stat.S_IRUSR | stat.S_IWUSR)
-    except OSError:  # pragma: no cover - exotic filesystems
-        pass
-    os.replace(tmp, path)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(data, handle, indent=1, sort_keys=True, ensure_ascii=False)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _legacy_value_path(directory: Path, identity: str, suffix: str = "") -> Path:
+    """Accept a single filename, never a path or a symlink outside the store."""
+    if not identity or identity in (".", "..") or any(c in identity for c in ("/", "\\", ":", "\x00")):
+        raise ValueError("invalid legacy identity")
+    path = directory / (identity + suffix)
+    if directory.is_symlink() or path.is_symlink() or path.resolve().parent != directory.resolve():
+        raise ValueError("invalid legacy value path")
+    return path
 
 
 def _migrate_legacy_store(directory: Path) -> dict:
@@ -302,6 +321,7 @@ def _migrate_legacy_store(directory: Path) -> dict:
     """
     import pickle  # noqa: PLC0415 - only on the explicit opt-in path
 
+    print_warning("legacy pickle migration can execute code; only migrate a store you trust")
     store = _empty_store()
     index = directory / IMMUTABLE_CONSTANTS_PATH
     values_dir = directory / IMMUTABLE_CONSTANTS_VALUES_PATH
@@ -315,7 +335,7 @@ def _migrate_legacy_store(directory: Path) -> dict:
         except ValueError:
             continue
         try:
-            with open(values_dir / identity, "rb") as handle:
+            with _legacy_value_path(values_dir, identity).open("rb") as handle:
                 value = pickle.load(handle)  # noqa: S301 - explicit opt-in
             store["constants"][name] = {
                 "confidence": int(confidence),
@@ -339,7 +359,7 @@ def _notice_legacy_store(directory: Path) -> None:
     print_warning(
         "ignoring the legacy pickle store (those constants were not loaded)",
         hint=(
-            "run once with GOM_ALLOW_LEGACY_PICKLE=1 to migrate it to JSON, "
+            "run once with GOM_ALLOW_LEGACY_PICKLE=1 only for a trusted store, to migrate it to JSON, "
             "or re-run the program that creates those constants"
         ),
     )
@@ -370,8 +390,9 @@ def load_global_gulfofmexico_variables(namespaces: list[Namespace]) -> None:
             continue
         name, identity, reset, edit, confidence = parts[:5]
         try:
-            payload = json.loads((values_dir / f"{identity}.json").read_text(encoding="utf-8"))
+            payload = json.loads(_legacy_value_path(values_dir, identity, ".json").read_text(encoding="utf-8"))
             value = decode_value(payload)
+            confidence = int(confidence)
         except (OSError, ValueError, UnsupportedPersistedValue):
             # Legacy pickled values are intentionally not loaded.
             continue
