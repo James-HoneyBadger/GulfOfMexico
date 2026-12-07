@@ -1294,4 +1294,4 @@ Set `GOM_NO_PRELUDE=1` for a bare namespace.
 
 ---
 
-*This reference describes Gulf of Mexico v1.2.0. For architectural details, see [ARCHITECTURE.md](ARCHITECTURE.md). For installation instructions, see [INSTALLATION.md](INSTALLATION.md).*
+*This reference describes Gulf of Mexico v1.3.0. For architectural details, see [ARCHITECTURE.md](ARCHITECTURE.md). For installation instructions, see [INSTALLATION.md](INSTALLATION.md).*

@@ -52,7 +52,7 @@ __all__ = [
 
 #: Single source of truth for the version. Installed metadata wins; the
 #: fallback keeps source-tree runs working and must match pyproject.toml.
-_FALLBACK_VERSION = "1.2.0"
+_FALLBACK_VERSION = "1.3.0"
 
 try:
     from importlib.metadata import PackageNotFoundError
