@@ -9,10 +9,11 @@
 
 ## Quick Status
 
-- - **Python:** 3.13.x (via venv)
+- **Python:** 3.13.x (via venv)
 - **Interpreter:** `gom 1.2.0`
 - **Tests:** 498 passed
-- **Coverage:** Good (ruff, dreamb spec, formatting all green)
+- **Ruff:** Clean
+- **Coverage:** Excellent (ruff, dreamb spec, formatting all green)
 
 ## Conformance Targets
 
