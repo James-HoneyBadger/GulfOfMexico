@@ -11,7 +11,7 @@
 
 - **Python:** 3.13.x (via venv)
 - **Interpreter:** `gom 1.2.0`
-- **Tests:** 498 passed
+- **Tests:** 499 passed
 - **Ruff:** Clean
 - **Coverage:** Excellent (ruff, dreamb spec, formatting all green)
 

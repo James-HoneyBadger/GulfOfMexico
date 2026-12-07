@@ -32,7 +32,8 @@ Recorded for the v1.3.0 candidate on 2026-12-07 with Python 3.13.7:
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Test suite | `python -m pytest -q` | 498 passed |
+| Test suite | `python -m pytest -q` | 499 passed |
+| CI (PR #6, run `47886914347`) | `pytest` on Python 3.11, 3.12, 3.13, 3.14; `ruff`; coverage gate; spec-conformance | all 7 jobs succeeded |
 | Lint | `ruff check gulfofmexico/ tests/` | clean |
 | Result of running every example | `python -m pytest tests/test_examples.py` | exit 0 for all examples |
 | Build | `python -m build` | sdist + wheel produced |
