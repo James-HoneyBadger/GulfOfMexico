@@ -5,6 +5,18 @@
 - Validate stored JSON types, reject legacy path traversal and symlinks, and use unique owner-only temporary files for atomic writes. Warn explicitly before trusted legacy pickle migration.
 - Support nested signal aliases from the upstream specification. Disabling the import tariff also disables its delay.
 - Update filelock, pylint and pytest-cov; document remaining conformance gaps.
+- **Class declarations get a stable identity.** `class_id` used `id()`, which
+  CPython reuses after collection, so two declarations of the same class could
+  collide and trip the one-instance-per-class rule. This made the 3.12 CI leg
+  fail intermittently. It is now a monotonic counter.
+- **`pop` and `insert` fix-ups.** `"abc".pop(2)` raised a bare `IndexError` and
+  `pop` left `.length` stale; `list.pop()` on an empty list raised `IndexError`;
+  `list.insert()` left the new last element unreachable by index. Math builtins
+  no longer leak `ValueError` (`sqrt(-1)` is now a language error).
+- **Examples corrected.** `print 3 + 4` is `print(3) + 4` because a single
+  space is a call, so two examples printed only their first operand. The
+  examples use the documented spacing, and `tests/test_examples.py` now asserts
+  output instead of exit codes alone.
 
 ### Compatibility
 
@@ -36,6 +48,9 @@
 - Release tooling: a `v*` tag now has exactly one publication path, and both
   release workflows verify that the tag, `pyproject.toml` and `gulfofmexico/ui.py`
   agree on the version and run `twine check` on the built artifacts.
+- `mypy` now passes and runs in CI, so the `Typing :: Typed` classifier is
+  substantiated. The IDE is excluded, matching the coverage policy.
+- Document the filesystem and regex trust boundaries in the language reference.
 
 # v1.2.0 — 2026-10-23
 

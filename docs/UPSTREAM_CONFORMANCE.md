@@ -32,10 +32,11 @@ Recorded for the v1.3.0 candidate on 2026-12-07 with Python 3.13.7:
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Test suite | `python -m pytest -q` | 499 passed |
+| Test suite | `python -m pytest -q` | 510 passed |
 | CI (PR #6, run `47886914347`) | `pytest` on Python 3.11, 3.12, 3.13, 3.14; `ruff`; coverage gate; spec-conformance | all 7 jobs succeeded |
 | Lint | `ruff check gulfofmexico/ tests/` | clean |
-| Result of running every example | `python -m pytest tests/test_examples.py` | exit 0 for all examples |
+| Types | `mypy` | clean (25 files) |
+| Example output | `python -m pytest tests/test_examples.py` | 57 passed, including arithmetic and concatenation output assertions |
 | Build | `python -m build` | sdist + wheel produced |
 | Metadata | `twine check dist/*` | PASSED for both artifacts |
 | Isolated install | fresh venv, `pip install <wheel>`, then `gom --version` and a 2-line program | `gom 1.3.0`, correct output |
@@ -44,19 +45,17 @@ Recorded for the v1.3.0 candidate on 2026-12-07 with Python 3.13.7:
 | Secret scan | `git grep` for GitHub/AWS/PyPI token and private-key patterns | no matches |
 | IDE | launched with `-o examples/01_hello_world.gom`; Run action executed the file | window renders, console shows program output |
 
-### Unavailable or incomplete checks
+### Known limitations
 
-- **mypy does not pass.** `mypy` reports 127 errors across 15 files (68 in
-  `gulfofmexico/ide/qt_compat.py`, 81 in `gulfofmexico/ide/*` overall, 42 in the
-  non-IDE core). mypy is not wired into CI, so the `Typing :: Typed` classifier
-  and `[tool.mypy]` configuration are currently unsupported claims.
-- **Example outputs are not asserted.** `tests/test_examples.py` checks only the
-  exit code. `examples/04_operators.gom` lines 9–13 and
-  `examples/09_strings.gom` line 29 print the first operand only, because a
-  single space parses as a call (`print 3 + 4` is `print(3) + 4` per §1.4).
-  The language behaviour matches the documented rule; the examples contradict it.
-- `pip-audit` covered installed packages only. Dependencies declared in
+- **`gulfofmexico/ide/` is outside the type check**, matching the coverage
+  policy: the Qt bindings are untyped and the IDE would add ~81 errors on its
+  own. Removing the exclusion needs a stub set for PySide6.
+- **`pip-audit` covered installed packages only.** Dependencies declared in
   `poetry.lock` but absent from the environment were not audited.
+- **DBX / rich text is not implemented** (see the matrix above); it needs a
+  markup grammar and a styled-identifier source representation.
+- **Regex builtins have no timeout**, so a pathological pattern can run for a
+  long time. Documented under §19 of the language reference rather than fixed.
 
 
 ## Design boundaries

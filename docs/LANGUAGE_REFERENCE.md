@@ -1290,7 +1290,21 @@ print sum(numbers)!   // → 20
 
 Set `GOM_NO_PRELUDE=1` for a bare namespace.
 
----
+## 19. Security and trust boundaries
+
+GOM programs are ordinary code running with the privileges of the user who
+starts the interpreter. **Running an untrusted `.gom` file is equivalent to
+running untrusted Python.**
+
+| Surface | Behaviour |
+|---------|-----------|
+| `readfile(path)` | Reads any file the user can read. No sandbox, no path confinement, no symlink checks. |
+| `write(path, content)` | Writes any file the user can write, creating it with the process umask. Existing files are truncated. |
+| `regex_match`, `regex_findall`, `regex_replace` | Patterns go to Python's `re` with no timeout, so a crafted pattern can backtrack for a very long time. Do not run untrusted patterns. |
+| `const const const` storage | JSON only, never unpickled. The runtime directory is `0700` and the store `0600`. Legacy pickle migration requires an explicit `GOM_ALLOW_LEGACY_PICKLE=1` and prints a warning first. |
+
+There is no sandbox mode. If you need one, run the interpreter inside a
+container or a restricted user account.
 
 ---
 
