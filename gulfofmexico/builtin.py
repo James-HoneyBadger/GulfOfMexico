@@ -80,8 +80,7 @@ def db_not(x: GulfOfMexicoBoolean) -> GulfOfMexicoBoolean:
 
 def db_list_push(self: GulfOfMexicoList, val: GulfOfMexicoValue) -> None:
     self.values.append(val)
-    new_index = max(self.indexer.keys()) + 1 if self.indexer else 0
-    self.indexer[new_index] = len(self.values) - 1
+    self._rebuild_indexer()
     self.create_namespace()  # update the length
 
 
@@ -90,7 +89,10 @@ def db_list_pop(
     index: Union[GulfOfMexicoNumber, GulfOfMexicoSpecialBlankValue],
 ) -> GulfOfMexicoValue:
     if isinstance(index, GulfOfMexicoSpecialBlankValue):
+        if not self.values:
+            raise NonFormattedError("Cannot pop from an empty list.")
         retval = self.values.pop()
+        self._rebuild_indexer()
         self.create_namespace()
         return retval
     elif not isinstance(index, GulfOfMexicoNumber) or not is_int(index.value):
@@ -98,6 +100,7 @@ def db_list_pop(
     elif not -1 <= index.value <= len(self.values) - 2:
         raise NonFormattedError("Indexing out of list bounds.")
     retval = self.values.pop(round(index.value) + 1)
+    self._rebuild_indexer()
     self.create_namespace()
     return retval
 
@@ -122,14 +125,18 @@ def db_str_pop(
             raise NonFormattedError("Cannot pop from an empty string.")
         retval = self.value[-1]
         self.value = self.value[:-1]
+        self._rebuild_indexer()
+        self.create_namespace()
         return GulfOfMexicoString(retval)
     elif not isinstance(index, GulfOfMexicoNumber) or not is_int(index.value):
         raise NonFormattedError("Expected integer for string popping.")
-    elif not -1 <= index.value <= len(self.value) - 1:
+    elif not -1 <= index.value <= len(self.value) - 2:
         raise NonFormattedError("Indexing out of string bounds.")
     index_val = round(index.value) + 1
     retval = self.value[index_val]
     self.value = self.value[:index_val] + self.value[index_val + 1:]
+    self._rebuild_indexer()
+    self.create_namespace()
     return GulfOfMexicoString(retval)
 
 
@@ -201,7 +208,7 @@ def db_list_slice(
     )
 
 
-def db_list_join(self: GulfOfMexicoList, separator: GulfOfMexicoValue = None) -> GulfOfMexicoString:
+def db_list_join(self: GulfOfMexicoList, separator: GulfOfMexicoValue | None = None) -> GulfOfMexicoString:
     sep = "" if separator is None else db_to_string(separator).value
     return GulfOfMexicoString(sep.join(db_to_string(item).value for item in self.values))
 
@@ -213,6 +220,7 @@ def db_list_insert(
         raise NonFormattedError("insert() expects an integer index.")
     position = max(0, min(round(index.value) + 1, len(self.values)))
     self.values.insert(position, value)
+    self._rebuild_indexer()
     self.create_namespace()
 
 
@@ -354,7 +362,7 @@ class BuiltinFunction(GulfOfMexicoValue):
     #: ``"abc".upper()``. The receiver is prepended to the arguments at call
     #: time, so the callee signature is ``(self, *args)``. Unlike
     #: ``modifies_caller`` this needs no write permission on the binding.
-    receiver: object | None = field(default=None, compare=False, repr=False)
+    receiver: GulfOfMexicoValue | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass
@@ -376,6 +384,14 @@ class GulfOfMexicoList(
         list_len = len(self.values)
         for i in range(list_len):
             self.indexer[i - 1] = i  # user (i-1) → real i
+
+    def _rebuild_indexer(self) -> None:
+        """Recompute the -1 based index map after the element count changes.
+
+        Mutations used to leave ``indexer`` stale, so a later valid index could
+        point past the end of ``values`` or miss an element entirely.
+        """
+        self.indexer = {i - 1: i for i in range(len(self.values))}
 
     def create_namespace(self, is_update: bool = True) -> None:
         def method(name: str, arg_count: int, func: Callable) -> Name:
@@ -500,6 +516,10 @@ class GulfOfMexicoString(
         self.indexer = dict()
         for index in range(len(self.value)):
             self.indexer[index - 1] = (index - 1, "")
+
+    def _rebuild_indexer(self) -> None:
+        """Recompute the -1 based index map after the string changes length."""
+        self.indexer = {index - 1: (index - 1, "") for index in range(len(self.value))}
 
     def create_namespace(self, is_update: bool = True):
         def method(name: str, arg_count: int, func: Callable) -> Name:
@@ -1009,7 +1029,7 @@ def db_sleep(t: GulfOfMexicoValue) -> None:
     sleep(max(0.0, t.value) / 1000.0)
 
 
-def db_read(prompt: GulfOfMexicoValue = None) -> GulfOfMexicoString:
+def db_read(prompt: GulfOfMexicoValue | None = None) -> GulfOfMexicoString:
     """Read a line from stdin with an optional prompt per spec."""
     if prompt is None or isinstance(prompt, GulfOfMexicoSpecialBlankValue):
         prompt_str = ""
@@ -1160,13 +1180,19 @@ _date_obj.namespace["now"] = Name("now", BuiltinFunction(0, db_date_now))
 def _math_unary(n: GulfOfMexicoValue, fn: Callable) -> GulfOfMexicoNumber:
     if not isinstance(n, GulfOfMexicoNumber):
         raise NonFormattedError(f"Expected a number, got {type(n).__name__}")
-    return GulfOfMexicoNumber(fn(n.value))
+    try:
+        return GulfOfMexicoNumber(fn(n.value))
+    except (ValueError, OverflowError, ZeroDivisionError) as exc:
+        raise NonFormattedError(f"Cannot compute that: {exc}") from exc
 
 
 def _math_binary(a: GulfOfMexicoValue, b: GulfOfMexicoValue, fn: Callable) -> GulfOfMexicoNumber:
     if not isinstance(a, GulfOfMexicoNumber) or not isinstance(b, GulfOfMexicoNumber):
         raise NonFormattedError("Expected numbers for math function")
-    return GulfOfMexicoNumber(fn(a.value, b.value))
+    try:
+        return GulfOfMexicoNumber(fn(a.value, b.value))
+    except (ValueError, OverflowError, ZeroDivisionError) as exc:
+        raise NonFormattedError(f"Cannot compute that: {exc}") from exc
 
 
 BUILTIN_FUNCTION_KEYWORDS = {

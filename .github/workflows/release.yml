@@ -14,6 +14,11 @@ on:
 permissions:
   contents: write  # required for creating GitHub Releases
 
+# Never let two release runs publish for the same tag.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-and-release:
     name: Build and Release
@@ -32,8 +37,8 @@ jobs:
           else
             TAG_NAME="${{ github.ref_name }}"
           fi
-          echo "TAG_NAME=${TAG_NAME}" >> $GITHUB_ENV
-          echo "tag_name=${TAG_NAME}" >> $GITHUB_OUTPUT
+          echo "TAG_NAME=${TAG_NAME}" >> "$GITHUB_ENV"
+          echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
           echo "Resolved TAG_NAME=${TAG_NAME}"
 
       - name: Checkout tag
@@ -51,9 +56,57 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install build twine
 
+      - name: Verify version agreement
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${TAG_NAME#v}"
+          PKG_VERSION="$(python -c 'import tomllib,pathlib;print(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["tool"]["poetry"]["version"])')"
+          UI_VERSION="$(grep -oE '_FALLBACK_VERSION = "[^"]+"' gulfofmexico/ui.py | head -1 | cut -d'"' -f2)"
+          echo "tag=${TAG_VERSION} pyproject=${PKG_VERSION} ui.py=${UI_VERSION}"
+          for candidate in "${PKG_VERSION}" "${UI_VERSION}"; do
+            if [ "${candidate}" != "${TAG_VERSION}" ]; then
+              echo "::error::version mismatch: tag is ${TAG_VERSION} but ${candidate} was found"
+              exit 1
+            fi
+          done
+
       - name: Build package
         run: |
           python -m build
+
+      - name: Validate packaged artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m twine check dist/*
+          TAG_VERSION="${TAG_NAME#v}"
+          shopt -s nullglob
+          for artifact in dist/*; do
+            case "${artifact}" in
+              *"gulfofmexico-${TAG_VERSION}-"*|*"gulfofmexico-${TAG_VERSION}.tar.gz") ;;
+              *)
+                echo "::error::artifact ${artifact} does not carry version ${TAG_VERSION}"
+                exit 1
+                ;;
+            esac
+          done
+
+      - name: Extract release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${TAG_NAME#v}"
+          awk -v ver="v${TAG_VERSION}" '
+            $0 ~ "^# " ver "([^0-9]|$)" {found=1}
+            found && /^# v[0-9]/ && $0 !~ "^# " ver "([^0-9]|$)" {exit}
+            found {print}
+          ' docs/CHANGELOG.md > release_notes.md || true
+          if [ ! -s release_notes.md ]; then
+            echo "::warning::no changelog section for ${TAG_VERSION}; falling back to the full changelog"
+            cp docs/CHANGELOG.md release_notes.md
+          fi
+          echo "release notes: $(wc -l < release_notes.md) lines"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -66,7 +119,7 @@ jobs:
         with:
           name: GulfOfMexico ${{ steps.resolve_tag.outputs.tag_name }}
           tag_name: ${{ steps.resolve_tag.outputs.tag_name }}
-          body_path: docs/CHANGELOG.md
+          body_path: release_notes.md
           draft: false
           prerelease: false
           files: |

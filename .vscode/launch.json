@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "GOM: Current program",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "gulfofmexico",
+      "args": [
+        "${file}"
+      ],
+      "console": "integratedTerminal",
+      "env": {
+        "GOM_HOME": "${workspaceFolder}/.gom-dev-home",
+        "GOM_ALLOW_LEGACY_PICKLE": "0"
+      }
+    },
+    {
+      "name": "GOM: IDE",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "gulfofmexico.ide",
+      "console": "integratedTerminal",
+      "env": {
+        "GOM_HOME": "${workspaceFolder}/.gom-dev-home",
+        "GOM_ALLOW_LEGACY_PICKLE": "0"
+      }
+    }
+  ]
+}

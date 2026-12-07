@@ -15,13 +15,15 @@
 
 ---
 
-Gulf of Mexico is a production-ready interpreter and IDE for the language conceptually designed by [Lu Wilson (TodePond)](https://todepond.com). It features -1-based indexing, three-valued booleans (`true`, `false`, `maybe`), significant whitespace for operator binding, four tiers of equality, temporal variable lifetimes, word-number literals, and statement terminators with confidence levels.
+Gulf of Mexico is an interpreter and IDE for the language conceptually designed by [Lu Wilson (TodePond)](https://todepond.com). It features -1-based indexing, three-valued booleans (`true`, `false`, `maybe`), significant whitespace for operator binding, four tiers of equality, temporal variable lifetimes, word-number literals, and statement terminators with confidence levels.
 
 ```
 print "Hello, World!"!
 print "I am VERY sure this prints."!!
 print "I am ABSOLUTELY sure this prints."!!!
 ```
+
+The [upstream conformance record](docs/UPSTREAM_CONFORMANCE.md) distinguishes tested behavior, implementation extensions and remaining differences from Lu Wilson's design.
 
 ## Highlights
 
@@ -52,8 +54,6 @@ print "I am ABSOLUTELY sure this prints."!!!
 
 ```bash
 # Install from PyPI
-
-*Honey Badger Universe LLC*
 pip install gulfofmexico
 
 # — or install from source —

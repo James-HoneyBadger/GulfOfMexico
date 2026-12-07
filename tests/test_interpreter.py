@@ -655,6 +655,13 @@ class TestBuiltins:
     def test_sqrt(self):
         assert_output("print sqrt 16!", "4.0")
 
+    def test_sqrt_of_negative_is_a_language_error(self):
+        """A math domain error used to escape as a Python ValueError."""
+        assert_error("print sqrt(-1)!", "Cannot compute that")
+
+    def test_log_of_zero_is_a_language_error(self):
+        assert_error("print log(0)!", "Cannot compute that")
+
     def test_min(self):
         assert_output("const r = min(3, 7)! print r!", "3")
 

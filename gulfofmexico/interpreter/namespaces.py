@@ -55,14 +55,14 @@ def get_name_from_namespaces(name: str, namespaces: list[Namespace]) -> Optional
     if base_entry is None:
         return None
 
-    current_value: GulfOfMexicoValue = base_entry.value  # type: ignore[attr-defined]
+    current_value: GulfOfMexicoValue = base_entry.value
     current_entry: Optional[Union[Variable, Name]] = base_entry
     for seg in parts[1:]:
         if isinstance(current_value, GulfOfMexicoMap):
             # Methods first ("m.keys()"), then map entries ("m.name").
             if seg in current_value.namespace:
                 current_entry = current_value.namespace[seg]
-                current_value = current_entry.value  # type: ignore[attr-defined]
+                current_value = current_entry.value
                 continue
             if seg not in current_value.self_dict:
                 return None
@@ -74,7 +74,7 @@ def get_name_from_namespaces(name: str, namespaces: list[Namespace]) -> Optional
         if seg not in current_value.namespace:
             return None
         current_entry = current_value.namespace[seg]
-        current_value = current_entry.value  # type: ignore[attr-defined]
+        current_value = current_entry.value
     return current_entry
 
 

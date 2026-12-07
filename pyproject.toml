@@ -1,7 +1,7 @@
 [tool.poetry]
 name = "gulfofmexico"
-version = "1.2.0"
-description = "Production-ready interpreter and IDE for the Gulf of Mexico esoteric programming language, featuring probabilistic variables, negative indexing, temporal lifetimes, and a modern graphical IDE. Based on Lu Wilson's (TodePond) conceptual design."
+version = "1.3.0"
+description = "Interpreter and IDE for the Gulf of Mexico esoteric programming language, featuring probabilistic variables, negative indexing, temporal lifetimes, and a modern graphical IDE. Based on Lu Wilson's (TodePond) conceptual design."
 readme = "README.md"
 authors = ["James Temple <james@amiga-fan.net>"]
 license = "MIT"
@@ -41,9 +41,11 @@ gom-ide = "gulfofmexico.ide.app:run"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.3"
-pytest-cov = "^6.0.0"
+pytest-cov = "^7.0.0"
 mypy = "^1.13.0"
-pylint = "^3.3.0"
+pylint = "^4.0.9"
+# Minimum patched transitive dependency used by pre-commit/virtualenv.
+filelock = ">=4.3.0,<5"
 ruff = "^0.7.4"
 pre-commit = "^4.0.0"
 
@@ -84,6 +86,9 @@ exclude_also = [
 [tool.mypy]
 python_version = "3.11"
 files = ["gulfofmexico"]
+# The IDE is excluded for the same reason coverage omits it: Qt bindings are
+# not typed, so include it here only once a stub set exists.
+exclude = "^gulfofmexico/ide/"
 ignore_missing_imports = true
 warn_unused_ignores = true
 check_untyped_defs = true

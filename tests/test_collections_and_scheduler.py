@@ -65,6 +65,36 @@ class TestListMethods:
         code = "var l = [1]!\nl.insert(0, 2)!\nprint(l.length)!"
         assert output_of(code) == "2"
 
+    def test_pop_leaves_remaining_elements_indexable(self):
+        """Popping used to leave the index map pointing past the end."""
+        code = (
+            "var l = [10, 20, 30]!\n"
+            "print(l.pop(0))!\n"
+            "print(l.length)!\n"
+            "print(l[-1])!\n"
+            "print(l[0])!"
+        )
+        assert output_of(code) == "20\n2\n10\n30"
+
+    def test_insert_keeps_every_element_indexable(self):
+        """Inserting used to make the new last element unreachable by index."""
+        code = (
+            "var l = [10, 20, 30]!\n"
+            "l.insert(0, 99)!\n"
+            "print(l.length)!\n"
+            "print(l[-1])!\n"
+            "print(l[0])!\n"
+            "print(l[1])!\n"
+            "print(l[2])!"
+        )
+        assert output_of(code) == "4\n10\n99\n20\n30"
+
+    def test_pop_from_empty_list_is_a_language_error(self):
+        result = run_gom("var l = []!\nvar x = l.pop()!")
+        assert result.returncode != 0
+        assert "Cannot pop from an empty list" in result.stderr
+        assert "Traceback" not in result.stderr
+
 
 class TestStringMethods:
     def test_split(self):
@@ -86,6 +116,26 @@ class TestStringMethods:
     def test_index_of_is_minus_one_based(self):
         assert output_of('print("abc".indexOf("c"))!') == "1"
         assert output_of('print("abc".indexOf("z"))!') == "undefined"
+
+    def test_pop_updates_value_and_length(self):
+        """Popping used to leave `.length` stale and the index map dangling."""
+        code = (
+            'var s = "abc"!\n'
+            "print(s.pop(-1))!\n"
+            "print(s)!\n"
+            "print(s.length)!"
+        )
+        assert output_of(code) == "a\nbc\n2"
+
+    def test_pop_at_highest_valid_index_is_in_bounds(self):
+        code = 'var s = "abc"!\nprint(s.pop(1))!\nprint(s)!'
+        assert output_of(code) == "c\nab"
+
+    def test_pop_past_end_is_a_language_error(self):
+        result = run_gom('var s = "abc"!\nvar x = s.pop(2)!')
+        assert result.returncode != 0
+        assert "Indexing out of string bounds" in result.stderr
+        assert "Traceback" not in result.stderr
 
 
 class TestMapMethods:

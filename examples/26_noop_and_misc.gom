@@ -13,9 +13,6 @@ noop!
 const const emptyThing = ()!
 print emptyThing!
 
-// ── String multiply by number ───────────────────────────────────
-print "ha" * 3!
-
 // ── Boolean from numbers ────────────────────────────────────────
 // 0 → false, 1 → true, anything else → maybe
 print Boolean(0)!

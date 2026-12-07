@@ -26,7 +26,8 @@ const const msg = "Gulf of Mexico"!
 print msg.length!
 
 // ── String concatenation ────────────────────────────────────────
-print "Hello" + " " + "World"!
+// Two spaces after `print` so the whole expression is the argument.
+print  "Hello" + " " + "World"!
 
 // ── String reversal ─────────────────────────────────────────────
 print -"stressed"!

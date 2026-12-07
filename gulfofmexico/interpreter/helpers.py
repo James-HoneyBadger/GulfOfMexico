@@ -66,7 +66,7 @@ def statement_indexes(statement: object, ctx: object) -> list[ExpressionTreeNode
             index = build_expression_tree(getattr(ctx, "filename", ""), index, getattr(ctx, "code", ""))
         compiled.append(index)
     if hasattr(statement, "indexes"):
-        statement.indexes = compiled  # type: ignore[attr-defined]
+        statement.indexes = compiled
     return compiled
 
 

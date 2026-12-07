@@ -403,3 +403,45 @@ class TestLegacyFormats:
         assert result.stdout.strip() == "5"
         store = json.loads((directory / "store.json").read_text(encoding="utf-8"))
         assert "LEGACY" not in store["constants"]
+
+
+@pytest.mark.parametrize("payload", [
+    {"t": "bool", "v": "false"}, {"t": "number", "v": True},
+    {"t": "string", "v": []}, {"t": "map", "pairs": [1]},
+    {"t": "map", "pairs": [[{"t": "number", "v": []}, {"t": "blank"}]]},
+])
+def test_bad_nested_payload_is_rejected(payload):
+    from gulfofmexico.interpreter.persistence import decode_value, UnsupportedPersistedValue
+    with pytest.raises(UnsupportedPersistedValue):
+        decode_value(payload)
+
+
+@pytest.mark.parametrize("identity", ["../outside", "/tmp/outside", "..\\\\outside", "C:outside"])
+def test_legacy_paths_are_rejected(tmp_path, identity):
+    from gulfofmexico.interpreter.persistence import _legacy_value_path
+    with pytest.raises(ValueError):
+        _legacy_value_path(tmp_path, identity)
+
+
+def test_legacy_symlink_is_rejected(tmp_path):
+    from gulfofmexico.interpreter.persistence import _legacy_value_path
+    values = tmp_path / "values"
+    values.mkdir()
+    outside = tmp_path / "outside"
+    outside.write_text("sentinel")
+    (values / "42").symlink_to(outside)
+    with pytest.raises(ValueError):
+        _legacy_value_path(values, "42")
+
+
+def test_old_temp_symlink_is_not_followed(fresh_store):
+    from gulfofmexico.interpreter.persistence import save_local_immutable_constant
+    from gulfofmexico.builtin import GulfOfMexicoNumber
+    directory = fresh_store / ".gulfofmexico_runtime"
+    directory.mkdir()
+    outside = fresh_store / "outside"
+    outside.write_text("sentinel")
+    (directory / "store.json.tmp").symlink_to(outside)
+    save_local_immutable_constant("SAFE", GulfOfMexicoNumber(1), 1)
+    assert outside.read_text() == "sentinel"
+    assert (directory / "store.json").is_file()

@@ -380,7 +380,7 @@ everywhere, and `FORCE_COLOR=1` forces it on.
 | `GOM_NO_PRELUDE=1` | Skip the standard helper library |
 | `GOM_HOME=DIR` | Directory holding runtime state (default `~`) |
 | `GOM_RECURSION_LIMIT=N` | Maximum interpreter recursion depth (default `10000`) |
-| `GOM_ALLOW_LEGACY_PICKLE=1` | Migrate a pre-1.2 pickle store to JSON (once) |
+| `GOM_ALLOW_LEGACY_PICKLE=1` | Migrate a trusted pre-1.2 pickle store to JSON (can execute code) |
 | `NO_COLOR=1` | Disable ANSI colour |
 
 ---

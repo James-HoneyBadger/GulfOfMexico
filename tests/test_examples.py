@@ -96,3 +96,43 @@ def test_gom_wait_flag_blocks_until_interrupt() -> None:
             cwd=str(ROOT),
             env={**os.environ, "GULFOFMEXICO_WAIT": "1"},
         )
+
+
+def _run_example(rel_path: str) -> subprocess.CompletedProcess:
+    """Run an example by relative path and return the completed process."""
+    return _run_gom(ROOT / rel_path)
+
+
+def test_operators_example_prints_expected_arithmetic() -> None:
+    """The arithmetic block must print the results it documents.
+
+    Regression: these lines used a single space after `print`, which is a
+    function call (`print 3 + 4` is `print(3) + 4`), so each printed only
+    its first operand while the suite still passed on exit code alone.
+    """
+    result = _run_example("examples/04_operators.gom")
+    assert result.returncode == 0, result.stderr[-300:]
+    first_five = result.stdout.splitlines()[:5]
+    assert first_five == ["7", "7", "20", "3.3333333333333335", "1024"]
+
+
+def test_strings_example_concatenates() -> None:
+    """The concatenation demo must print the joined string, not just 'Hello'."""
+    result = _run_example("examples/09_strings.gom")
+    assert result.returncode == 0, result.stderr[-300:]
+    assert "Hello World" in result.stdout.splitlines()
+
+
+def test_no_example_claims_string_multiplication() -> None:
+    """String * number is not implemented, so no example may demonstrate it.
+
+    Regression: example 26 had a "String multiply by number" section that
+    printed only `ha` (the ` * 3` was swallowed by the single-space call).
+    """
+    for gom_file in EXAMPLE_FILES:
+        for number, line in enumerate(gom_file.read_text(encoding="utf-8").splitlines(), 1):
+            if "multiply by number" in line.lower():
+                raise AssertionError(
+                    f"{gom_file.name}:{number} documents string multiplication, "
+                    "which the interpreter does not support"
+                )

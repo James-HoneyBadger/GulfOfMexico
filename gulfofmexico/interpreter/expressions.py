@@ -145,7 +145,7 @@ def evaluate_normal_function(
         # Read-only methods ("abc".upper()) carry their receiver instead of
         # receiving it as a mutation target.
         if func.receiver is not None:
-            args = [func.receiver] + list(args)  # type: ignore[list-item]
+            args = [func.receiver] + list(args)
         if func.arg_count > len(args):
             raise_error_at_token(
                 ctx.filename, ctx.code,

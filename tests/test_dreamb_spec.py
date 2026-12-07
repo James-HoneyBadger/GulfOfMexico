@@ -323,6 +323,31 @@ class TestClasses:
         )
         assert_output(code, "10")
 
+    def test_repeated_nested_declarations_do_not_collide(self):
+        """Class identity must not be derived from ``id()``.
+
+        ``id()`` is reused once an earlier class object is collected, so
+        repeated declarations of the same nested class collided under the
+        one-instance-per-class rule -- but only on some interpreter versions
+        and allocator states, which made the two-call test above flaky.
+        """
+        calls = "\n".join(f"const var p{i} = maker.makePlayer()!" for i in range(300))
+        code = (
+            "class PlayerMaker {\n"
+            "   function makePlayer() => {\n"
+            "      class Player {\n"
+            "         const var health = 10!\n"
+            "      }\n"
+            "      const const player = new Player()!\n"
+            "      return player!\n"
+            "   }\n"
+            "}\n"
+            "const const maker = new PlayerMaker()!\n"
+            f"{calls}\n"
+            "print(p299.health)!"
+        )
+        assert_output(code, "10")
+
     def test_class_name_keyword(self):
         assert_output(
             "className Player2 {\n   const var health = 10!\n}\n"
@@ -392,3 +417,13 @@ class TestStructures:
         )
         assert result.returncode == 0
         assert result.stdout.strip() == "5"
+
+
+class TestNestedSignals:
+    def test_upstream_nested_aliases(self):
+        assert_output(
+            'const var [[[getScore, setScore], setScore], setScore] = use(0)!\n'
+            'setScore(9)!\nprint(getScore())!', '9')
+
+    def test_all_nested_aliases_share_signal(self):
+        assert_output('const var [[a,b],c] = use(0)!\nc(11)!\nprint(a())!\nprint(b())!', '11\n11')

@@ -1,4 +1,22 @@
-# Unreleased
+# v1.3.0 — 2026-12-07
+
+### Interpreter and runtime
+
+- Validate stored JSON types, reject legacy path traversal and symlinks, and use unique owner-only temporary files for atomic writes. Warn explicitly before trusted legacy pickle migration.
+- Support nested signal aliases from the upstream specification. Disabling the import tariff also disables its delay.
+- Update filelock, pylint and pytest-cov; document remaining conformance gaps.
+- **Class declarations get a stable identity.** `class_id` used `id()`, which
+  CPython reuses after collection, so two declarations of the same class could
+  collide and trip the one-instance-per-class rule. This made the 3.12 CI leg
+  fail intermittently. It is now a monotonic counter.
+- **`pop` and `insert` fix-ups.** `"abc".pop(2)` raised a bare `IndexError` and
+  `pop` left `.length` stale; `list.pop()` on an empty list raised `IndexError`;
+  `list.insert()` left the new last element unreachable by index. Math builtins
+  no longer leak `ValueError` (`sqrt(-1)` is now a language error).
+- **Examples corrected.** `print 3 + 4` is `print(3) + 4` because a single
+  space is a call, so two examples printed only their first operand. The
+  examples use the documented spacing, and `tests/test_examples.py` now asserts
+  output instead of exit codes alone.
 
 ### Compatibility
 
@@ -11,8 +29,7 @@
 
 ### Security
 
-- **Dependency advisory sweep.** `poetry.lock` no longer resolves any package to
-  a release with an open GitHub/OSV advisory:
+- **Dependency advisory sweep.** Earlier dependency updates included:
   `cryptography` 46.0.5 → 50.0.2 (CVE-2026-39892, CVE-2026-34073),
   `requests` 2.32.5 → 2.34.2 (CVE-2026-25645), `urllib3` 2.6.3 → 2.8.0,
   `certifi` 2024.12.14 → 2026.10.23, `idna` 3.11 → 3.20,
@@ -20,6 +37,20 @@
   `virtualenv` 20.36.1 → 21.15.0 (with `filelock` 3.24.2 → 4.2.4), and
   `Pillow` 12.1.1 → 13.0.0.
 - `pytest` moves to `^9.0.3` (CVE-2025-71176, insecure temporary directory).
+- Adopt the Honey Badger security baseline (HBSS 1.0) as a prospective
+  engineering standard. This is not a security certification; `HBSS.md`
+  records the review tier and the project-specific focus.
+
+### Project
+
+- Standardize Honey Badger Universe LLC branding, attribution and the
+  contributor code of conduct (HBCS 1.0).
+- Release tooling: a `v*` tag now has exactly one publication path, and both
+  release workflows verify that the tag, `pyproject.toml` and `gulfofmexico/ui.py`
+  agree on the version and run `twine check` on the built artifacts.
+- `mypy` now passes and runs in CI, so the `Typing :: Typed` classifier is
+  substantiated. The IDE is excluded, matching the coverage policy.
+- Document the filesystem and regex trust boundaries in the language reference.
 
 # v1.2.0 — 2026-10-23
 

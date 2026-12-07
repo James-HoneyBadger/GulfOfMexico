@@ -1,9 +1,9 @@
 name: Release (Fallback - no external actions)
 
+# Manual-only: a `v*` tag must have exactly one publication path (release.yml).
+# Use this workflow only when the third-party actions in release.yml are
+# unavailable, passing the tag explicitly.
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       tag:
@@ -13,6 +13,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag }}
+  cancel-in-progress: false
 
 jobs:
   build-and-release:
@@ -29,8 +33,8 @@ jobs:
           else
             TAG_NAME="${{ github.ref_name }}"
           fi
-          echo "TAG_NAME=${TAG_NAME}" >> $GITHUB_ENV
-          echo "tag_name=${TAG_NAME}" >> $GITHUB_OUTPUT
+          echo "TAG_NAME=${TAG_NAME}" >> "$GITHUB_ENV"
+          echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
           echo "Resolved TAG_NAME=${TAG_NAME}"
 
       - name: Clone repository at tag (manual git)
@@ -67,6 +71,23 @@ jobs:
           fi
           gh --version
 
+      - name: Verify version agreement
+        shell: bash
+        working-directory: repo
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${{ steps.resolve_tag.outputs.tag_name }}"
+          TAG_VERSION="${TAG_VERSION#v}"
+          PKG_VERSION="$(python3 -c 'import tomllib,pathlib;print(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["tool"]["poetry"]["version"])')"
+          UI_VERSION="$(grep -oE '_FALLBACK_VERSION = "[^"]+"' gulfofmexico/ui.py | head -1 | cut -d'"' -f2)"
+          echo "tag=${TAG_VERSION} pyproject=${PKG_VERSION} ui.py=${UI_VERSION}"
+          for candidate in "${PKG_VERSION}" "${UI_VERSION}"; do
+            if [ "${candidate}" != "${TAG_VERSION}" ]; then
+              echo "::error::version mismatch: tag is ${TAG_VERSION} but ${candidate} was found"
+              exit 1
+            fi
+          done
+
       - name: Build package
         shell: bash
         working-directory: repo
@@ -74,6 +95,43 @@ jobs:
           set -euo pipefail
           python3 -m build
           ls -l dist
+
+      - name: Validate packaged artifacts
+        shell: bash
+        working-directory: repo
+        run: |
+          set -euo pipefail
+          python3 -m twine check dist/*
+          TAG_VERSION="${{ steps.resolve_tag.outputs.tag_name }}"
+          TAG_VERSION="${TAG_VERSION#v}"
+          shopt -s nullglob
+          for artifact in dist/*; do
+            case "${artifact}" in
+              *"gulfofmexico-${TAG_VERSION}-"*|*"gulfofmexico-${TAG_VERSION}.tar.gz") ;;
+              *)
+                echo "::error::artifact ${artifact} does not carry version ${TAG_VERSION}"
+                exit 1
+                ;;
+            esac
+          done
+
+      - name: Extract release notes
+        shell: bash
+        working-directory: repo
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${{ steps.resolve_tag.outputs.tag_name }}"
+          TAG_VERSION="${TAG_VERSION#v}"
+          awk -v ver="v${TAG_VERSION}" '
+            $0 ~ "^# " ver "([^0-9]|$)" {found=1}
+            found && /^# v[0-9]/ && $0 !~ "^# " ver "([^0-9]|$)" {exit}
+            found {print}
+          ' docs/CHANGELOG.md > release_notes.md || true
+          if [ ! -s release_notes.md ]; then
+            echo "::warning::no changelog section for ${TAG_VERSION}; falling back to the full changelog"
+            cp docs/CHANGELOG.md release_notes.md
+          fi
+          echo "release notes: $(wc -l < release_notes.md) lines"
 
       - name: Create GitHub Release via gh
         env:
@@ -91,7 +149,7 @@ jobs:
             echo "Creating release ${TAG_NAME}"
             gh release create "${TAG_NAME}" dist/* \
               --title "GulfOfMexico ${TAG_NAME}" \
-              --notes-file docs/CHANGELOG.md
+              --notes-file release_notes.md
           fi
 
       - name: Publish to PyPI (optional)

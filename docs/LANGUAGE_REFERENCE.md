@@ -1203,7 +1203,7 @@ meta features. These are **not** part of the interpreter:
 - SI/AI auto-completion that e-mails unfinished code to the language author.
 - Vision Pro, edutainment, and installation-inception jokes.
 
-Everything else in the specification's language sections is implemented.
+See [upstream conformance](UPSTREAM_CONFORMANCE.md) for verified behavior, partial implementations and deliberate differences.
 
 ---
 
@@ -1218,7 +1218,7 @@ Everything else in the specification's language sections is implemented.
 | `GOM_NO_PRELUDE` | Set to `1` to skip the standard helpers in §18 |
 | `GOM_HOME` | Directory holding runtime state (default `~`) |
 | `GOM_RECURSION_LIMIT` | Maximum interpreter recursion depth (default `10000`) |
-| `GOM_ALLOW_LEGACY_PICKLE` | Set to `1` once to migrate a pre-1.2 pickle store to JSON |
+| `GOM_ALLOW_LEGACY_PICKLE` | Set to `1` only to migrate a trusted pre-1.2 pickle store to JSON (can execute code) |
 
 ---
 
@@ -1290,8 +1290,22 @@ print sum(numbers)!   // → 20
 
 Set `GOM_NO_PRELUDE=1` for a bare namespace.
 
----
+## 19. Security and trust boundaries
+
+GOM programs are ordinary code running with the privileges of the user who
+starts the interpreter. **Running an untrusted `.gom` file is equivalent to
+running untrusted Python.**
+
+| Surface | Behaviour |
+|---------|-----------|
+| `readfile(path)` | Reads any file the user can read. No sandbox, no path confinement, no symlink checks. |
+| `write(path, content)` | Writes any file the user can write, creating it with the process umask. Existing files are truncated. |
+| `regex_match`, `regex_findall`, `regex_replace` | Patterns go to Python's `re` with no timeout, so a crafted pattern can backtrack for a very long time. Do not run untrusted patterns. |
+| `const const const` storage | JSON only, never unpickled. The runtime directory is `0700` and the store `0600`. Legacy pickle migration requires an explicit `GOM_ALLOW_LEGACY_PICKLE=1` and prints a warning first. |
+
+There is no sandbox mode. If you need one, run the interpreter inside a
+container or a restricted user account.
 
 ---
 
-*This reference describes Gulf of Mexico v1.2.0. For architectural details, see [ARCHITECTURE.md](ARCHITECTURE.md). For installation instructions, see [INSTALLATION.md](INSTALLATION.md).*
+*This reference describes Gulf of Mexico v1.3.0. For architectural details, see [ARCHITECTURE.md](ARCHITECTURE.md). For installation instructions, see [INSTALLATION.md](INSTALLATION.md).*

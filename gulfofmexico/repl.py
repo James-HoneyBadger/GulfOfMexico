@@ -18,6 +18,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Optional, Union
 
 import gulfofmexico.builtin as builtin
@@ -25,7 +26,7 @@ from gulfofmexico.interpreter import (
     InterpreterContext,
     interpret_code_statements_main_wrapper,
 )
-from gulfofmexico.interpreter.context import AsyncStatements, WhenStatementWatchers
+from gulfofmexico.interpreter.context import AsyncStatements, ReturnSentinel, WhenStatementWatchers
 from gulfofmexico.interpreter.persistence import (
     load_global_gulfofmexico_variables,
     load_globals,
@@ -145,7 +146,7 @@ class GomRepl:
         self.prefill_lines: list[str] = []
 
         # readline integration (populated by _setup_readline)
-        self._readline = None
+        self._readline: Optional[ModuleType] = None
         self._completion_matches: list[str] = []
 
         # Interpreter context for the REPL session
@@ -623,7 +624,11 @@ class GomRepl:
             self.importable_names[target_filename][name] = value
 
         # Only print meaningful results (suppress implicit 'undefined')
-        if result is not None and not isinstance(result, GulfOfMexicoUndefined):
+        if (
+            result is not None
+            and not isinstance(result, ReturnSentinel)
+            and not isinstance(result, GulfOfMexicoUndefined)
+        ):
             print(builtin.db_to_string(result).value)
 
         # Record successful block in history
@@ -653,7 +658,7 @@ class GomRepl:
         """Best-effort clipboard copy. Returns True on success."""
         # Try pyperclip first
         try:
-            import pyperclip  # type: ignore
+            import pyperclip
 
             pyperclip.copy(text)
             return True
@@ -661,7 +666,7 @@ class GomRepl:
             pass
         # Try tkinter fallback
         try:
-            import tkinter as tk  # type: ignore
+            import tkinter as tk
 
             root = tk.Tk()
             root.withdraw()
