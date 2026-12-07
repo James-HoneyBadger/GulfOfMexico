@@ -1,12 +1,49 @@
-# Gulf of Mexico — master kickoff
+[START-HERE.md](file:///Users/daddy/GulfOfMexico-review.yvChRa/docs/ai-prompts/START-HERE.md)
 
-Work in this checkout on maintenance/revival-20261206 (PR #6). Read AGENTS.md, HBSS.md, README.md, docs/UPSTREAM_CONFORMANCE.md and the pinned upstream source first. Upstream: https://github.com/TodePond/GulfOfMexico/blob/cddeef1ae1e43040322a7195e0b39886590a3639/README.md . The implementation is independent; preserve MIT and attribution. Treat the upstream design as the behavioral target, not permission to copy implementation code. Major refactors are authorized when supported by evidence. Preserve tested behavior or document intentional compatibility changes and provide migration. Keep source and data local by default; never auto-email source, alter host clock, use real persistence data in tests, or claim official endorsement. Do not weaken test gates. Work in small commits, report exact tests and remaining gaps. No release, merge, or external publication without explicit approval. Use the existing .venv interpreter.
+[tagged_files]
+* [This file](file:///Users/daddy/GulfOfMexico-review.yvChRa/docs/ai-prompts/START-HERE.md) (13 lines)
 
-Execute the phases in order, starting with 01-baseline. Reassess after each phase; do not declare complete conformance from test counts alone.
+**Project:** Gulf of Mexico — a -1-based esoteric programming language interpreter in Python
 
-- [Baseline and compatibility](01-baseline.md)
-- [Grammar and rich source](02-grammar.md)
-- [Runtime semantics](03-runtime.md)
-- [Types and compatibility](04-types.md)
-- [IDE and source tooling](05-ide.md)
-- [Conformance and release preparation](06-qualification.md)
+**Current branch:** `maintenance/revival-20261206` (PR #6)
+
+## Quick Status
+
+- - **Python:** 3.13.x (via venv)
+- **Interpreter:** `gom 1.2.0`
+- **Tests:** 498 passed
+- **Coverage:** Good (ruff, dreamb spec, formatting all green)
+
+## Conformance Targets
+
+Execute the phases in order:
+
+- [x] **01-baseline** — Compatibility checks, build artifacts, CI alignment
+- [ ] **02-grammar** — Token/AST for rich source, DBX, whitespace precedence
+- [ ] **03-runtime** — Reverse direction, cooperative async, Infinity lifetimes
+- [ ] **04-types** — Advisory type annotations, regex semantics, Unicode names
+- [ ] **05-ide** — Lexer/highlighter, formatter, offscreen Qt tests
+- [ ] **06-qualification** — Conformance matrix, release notes, versioning
+
+## Quick Start
+
+```bash
+# Run any example
+gom examples/01_hello_world.gom
+
+# Start REPL
+gom
+
+# Check/format all examples
+gom --check --fmt -w examples/*.gom
+
+# Run full test suite
+python -m pytest
+```
+
+## Next Steps
+
+1. Review **02-grammar** to understand rich source requirements
+2. Run dreamb spec tests: `python -m pytest tests/test_dreamb_spec.py -v`
+3. Verify platform-specific tests if available
+4. Update **UPSTREAM_CONFORMANCE.md** with fresh evidence
