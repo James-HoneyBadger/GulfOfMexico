@@ -1,4 +1,6 @@
-# Unreleased
+# v1.3.0 — 2026-12-07
+
+### Interpreter and runtime
 
 - Validate stored JSON types, reject legacy path traversal and symlinks, and use unique owner-only temporary files for atomic writes. Warn explicitly before trusted legacy pickle migration.
 - Support nested signal aliases from the upstream specification. Disabling the import tariff also disables its delay.
@@ -23,6 +25,17 @@
   `virtualenv` 20.36.1 → 21.15.0 (with `filelock` 3.24.2 → 4.2.4), and
   `Pillow` 12.1.1 → 13.0.0.
 - `pytest` moves to `^9.0.3` (CVE-2025-71176, insecure temporary directory).
+- Adopt the Honey Badger security baseline (HBSS 1.0) as a prospective
+  engineering standard. This is not a security certification; `HBSS.md`
+  records the review tier and the project-specific focus.
+
+### Project
+
+- Standardize Honey Badger Universe LLC branding, attribution and the
+  contributor code of conduct (HBCS 1.0).
+- Release tooling: a `v*` tag now has exactly one publication path, and both
+  release workflows verify that the tag, `pyproject.toml` and `gulfofmexico/ui.py`
+  agree on the version and run `twine check` on the built artifacts.
 
 # v1.2.0 — 2026-10-23
 
