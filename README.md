@@ -11,4 +11,4 @@ gom
 
 [Language reference](docs/LANGUAGE_REFERENCE.md) | [Examples](examples/) | [Installation](docs/INSTALLATION.md)
 
-[MIT license](LICENSE). Language design by [Lu Wilson (TodePond)](https://todepond.com); implementation by [James Temple](https://github.com/James-HoneyBadger).
+[MIT license](LICENSE) for the original implementation, copyright (c) 2025 James Temple. See [NOTICE.md](NOTICE.md) for historical attribution. Language design by [Lu Wilson (TodePond)](https://todepond.com); implementation by [James Temple](https://github.com/James-HoneyBadger).
