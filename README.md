@@ -2,6 +2,8 @@
 
 # Gulf of Mexico
 
+[Project Wiki](https://github.com/James-HoneyBadger/GulfOfMexico/wiki)
+
 An esoteric programming language based on Lu Wilson's DreamBerd. Arrays start at -1, booleans have three values, and whitespace affects precedence. Includes an interpreter and graphical IDE.
 
 ```sh
