@@ -2,6 +2,10 @@
 
 # Gulf of Mexico
 
+<!-- hbu-portfolio-badges -->
+[![Ci](https://github.com/James-HoneyBadger/GulfOfMexico/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/James-HoneyBadger/GulfOfMexico/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/James-HoneyBadger/GulfOfMexico?include_prereleases)](https://github.com/James-HoneyBadger/GulfOfMexico/releases) [![License](https://img.shields.io/github/license/James-HoneyBadger/GulfOfMexico)](https://github.com/James-HoneyBadger/GulfOfMexico/blob/main/LICENSE)
+<!-- /hbu-portfolio-badges -->
+
 [Project Wiki](https://github.com/James-HoneyBadger/GulfOfMexico/wiki)
 
 An esoteric programming language based on Lu Wilson's DreamBerd. Arrays start at -1, booleans have three values, and whitespace affects precedence. Includes an interpreter and graphical IDE.
