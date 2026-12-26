@@ -115,6 +115,14 @@ jobs:
             esac
           done
 
+      - name: Generate checksums
+        shell: bash
+        working-directory: repo
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -- * > ../SHA256SUMS
+
       - name: Extract release notes
         shell: bash
         working-directory: repo
@@ -144,10 +152,10 @@ jobs:
           # Create release if it doesn't exist, else upload assets
           if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
             echo "Release ${TAG_NAME} exists; uploading assets"
-            gh release upload "${TAG_NAME}" dist/* --clobber
+            gh release upload "${TAG_NAME}" dist/* SHA256SUMS --clobber
           else
             echo "Creating release ${TAG_NAME}"
-            gh release create "${TAG_NAME}" dist/* \
+            gh release create "${TAG_NAME}" dist/* SHA256SUMS \
               --title "GulfOfMexico ${TAG_NAME}" \
               --notes-file release_notes.md
           fi
