@@ -23,6 +23,10 @@ jobs:
   build-and-release:
     name: Build and Release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
 
     steps:
       - name: Checkout
@@ -92,6 +96,21 @@ jobs:
             esac
           done
 
+      # The tag-triggered checkout matches the workflow's source ref.
+      # Manual dispatch can check out a different tag; do not claim provenance for it.
+      - name: Attest exact package build
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: dist/*
+
+      - name: Generate checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -- * > ../SHA256SUMS
+
       - name: Extract release notes
         shell: bash
         run: |
@@ -124,6 +143,7 @@ jobs:
           prerelease: false
           files: |
             dist/*
+            SHA256SUMS
 
       - name: Publish to PyPI (optional)
         if: vars.ENABLE_PYPI_PUBLISH == 'true'
