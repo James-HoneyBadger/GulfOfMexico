@@ -1,5 +1,9 @@
 # Contributing to Gulf of Mexico
 
+## Contribution target
+
+Open an issue first to agree on a contribution branch. If an existing development or maintenance branch is appropriate, branch from it and target it in your pull request; otherwise the maintainer will confirm the base. Do not assume the default branch is the right target. Do not target a stable release branch without maintainer agreement. The stable `main` branch requires pull requests for everyone, including the maintainer; force pushes and deletion are blocked. Existing CI and review requirements apply. Releases and golden versions remain maintainer decisions. For common guidance, see the [shared contribution policy](https://github.com/James-HoneyBadger/.github/blob/main/CONTRIBUTING.md).
+
 Thank you for your interest in contributing to Gulf of Mexico! This guide covers everything you need to know to get started.
 
 ---
@@ -225,7 +229,7 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`
 2. Update documentation if your change affects user-facing behavior.
 3. Add or update examples if you've added a new language feature.
 4. Update `docs/CHANGELOG.md` with your changes.
-5. Open a PR against the `main` branch.
+5. Open a PR against the contribution branch agreed with the maintainer.
 6. Describe what your change does and why.
 7. Link any related issues.
 
